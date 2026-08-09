@@ -1,0 +1,23 @@
+{
+  "name": "neon-brick-breaker",
+  "version": "1.0.0",
+  "description": "A neon-styled brick breaker game.",
+  "main": "script.js",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darksoulx7/neon-brick-breaker.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/darksoulx7/neon-brick-breaker/issues"
+  },
+  "homepage": "https://github.com/darksoulx7/neon-brick-breaker#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}

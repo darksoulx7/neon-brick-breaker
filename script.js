@@ -518,6 +518,52 @@ canvas.addEventListener('touchmove', e => {
 }, { passive: false });
 
 
+// --- Test Hooks ---
+// Read-only state + deterministic actions for the Playwright test suite (tests/).
+// Inert during normal play: nothing here runs unless a test calls it.
+window.__game = {
+    getState: () => gameState,
+    getScore: () => score,
+    getLives: () => lives,
+    getHighScore: () => highScore,
+    getBallCount: () => balls.length,
+    getBricksRemaining: () => bricks.flat().filter(b => b.visible).length,
+    getTotalBricks: () => brickInfo.rows * brickInfo.cols,
+    getPaddle: () => ({ x: paddle.x, width: paddle.width, baseWidth: paddle.baseWidth }),
+    getPowerupCount: () => powerups.length,
+    isWideActive: () => Date.now() < wideExpireAt,
+    isSlowActive: () => Date.now() < slowExpireAt,
+
+    start: () => startGame(),
+    pause: () => { if (gameState === STATE.PLAYING) togglePause(); },
+    resume: () => { if (gameState === STATE.PAUSED) togglePause(); },
+
+    winInstantly: () => {
+        bricks.forEach(col => col.forEach(brick => { brick.visible = false; brick.hits = 0; }));
+        score = brickInfo.rows * brickInfo.cols;
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('neonBrickBreakerHighScore', String(highScore));
+        }
+        gameState = STATE.WIN;
+    },
+    breakAllButOneBrick: () => {
+        const total = brickInfo.rows * brickInfo.cols;
+        let broken = 0;
+        bricks.forEach(col => col.forEach(brick => {
+            if (broken < total - 1) { brick.visible = false; brick.hits = 0; broken++; }
+        }));
+        score = broken;
+    },
+    loseAllBalls: () => { balls = []; },
+    setLives: n => { lives = n; },
+
+    spawnPowerupAtPaddle: type => {
+        const def = POWERUP_TYPES.find(t => t.type === type) || POWERUP_TYPES[0];
+        powerups.push({ x: paddle.x + paddle.width / 2, y: paddle.y, ...def });
+    }
+};
+
 // --- Start Game ---
 resizeCanvas();
 update();
